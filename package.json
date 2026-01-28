@@ -50,5 +50,8 @@
     "vite-plugin-devtools-json": "^1.0.0",
     "lucide-svelte": "^0.563.0"
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@sveltejs/adapter-auto": "^7.0.0"
+  }
 }
