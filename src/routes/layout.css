@@ -1,0 +1,41 @@
+@import url("https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+:root {
+    font-family: Saira, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-weight: 400;
+
+    color-scheme: light dark;
+    color: white;
+    background-color: #242424;
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+
+    min-height: 100vh;
+    margin: 0;
+}
+
+.background {
+    position: relative;
+    --trangle-height: 300px;
+    --trangle-width: calc(calc(var(--trangle-height) * sin(30deg)) / sin(60deg));
+
+    background: linear-gradient(120deg, transparent 75%, #1e1e1e 75%) 0 0,
+    linear-gradient(240deg, transparent 75%, #1e1e1e 75%) 0 0,
+    linear-gradient(120deg, transparent 75%, #1e1e1e 75%) calc(var(--trangle-width) / 2) calc(calc(var(--trangle-height) / 2) * -1),
+    linear-gradient(240deg, transparent 75%, #1e1e1e 75%) calc(var(--trangle-width) / 2) calc(var(--trangle-height) / 2),
+    linear-gradient(#292929 50%, #292929 50%);
+    background-size: var(--trangle-width) var(--trangle-height);
+}
+
