@@ -5,8 +5,11 @@
   import Header from '$lib/components/app/Header.svelte';
   import Footer from '$lib/components/app/Footer.svelte';
   import toast, {Toaster} from 'svelte-french-toast'
+  import { auth } from '$lib/auth';
 
   let { children } = $props();
+
+  console.log(auth.isAuthenticated);
 </script>
 
 <svelte:head>

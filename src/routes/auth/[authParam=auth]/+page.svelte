@@ -20,8 +20,19 @@
 	let { data } = $props();
 
 	let { form, enhance, errors } = superForm(data.form, {
-		onUpdate: ({ result, cancel }) => {
+		onResult: ({ result }) => {
 
+			console.log(result);
+			if (result.type === "error") {
+				toaster.error(result.error.message);
+			} else if (result.type === "failure") {
+				toaster.warning(result?.data?.message || "Unknown error occurred.");
+			}
+		},
+		onError: ({ result }) => {
+			console.log(result);
+		},
+		onUpdate: ({ result, cancel }) => {
 			if (result.status === 200 && ['register', 'forgot'].includes(pageState)) {
 				sent = true;
 			}
@@ -129,10 +140,7 @@
 					</div>
 				</Card.Content>
 				<Card.Footer class="flex-col gap-5">
-					<Button type="submit" name="action" formaction="?/{pageState}" class="w-full" colors="success" onclick={() => {
-						formElement?.requestSubmit();
-						console.log($form)
-					}}>
+					<Button type="submit" name="action" formaction="?/{pageState}" class="w-full" colors="success">
 						{{
 							login: "Login",
 							register: "Register",
