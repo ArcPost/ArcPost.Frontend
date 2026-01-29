@@ -5,6 +5,8 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { Separator } from '$lib/components/ui/separator/index.js';
+	import toast from 'svelte-french-toast';
+	import toaster from '$lib/utils/toaster.ts';
 
 
 	let saved = $state(false);
@@ -86,4 +88,21 @@
 			</Dialog.Content>
 		</form>
 	</Dialog.Root>
+
+
+	<Separator />
+	<span class="text-2xl">Toast</span>
+	<div class="flex flex-wrap items-center gap-2 md:flex-row">
+		<Button onclick={() => toaster.toast("Test")}>Button</Button>
+		<Button onclick={() => toaster.success("Success")} colors="success">Success</Button>
+		<Button onclick={() => toaster.warning("Warning")} colors="warning">Warning</Button>
+		<Button onclick={() => toaster.error("Error")} colors="error">Error</Button>
+		<Button onclick={() => toaster.promise(new Promise((resolve, reject) => setTimeout(() => Math.random() > 0.5 ? resolve(null) : reject(), 1000)), {
+		loading: 'Loading...',
+		success: 'Success!',
+		error: 'Error.',
+	})}>
+			Promise
+		</Button>
+	</div>
 </div>
