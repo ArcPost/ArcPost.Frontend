@@ -6,10 +6,11 @@
   import Footer from '$lib/components/app/Footer.svelte';
   import toast, {Toaster} from 'svelte-french-toast'
   import { auth } from '$lib/auth';
+  import { logger } from "@sentry/sveltekit";
 
   let { children } = $props();
 
-  console.log(auth.isAuthenticated);
+  logger.info("Test log")
 </script>
 
 <svelte:head>

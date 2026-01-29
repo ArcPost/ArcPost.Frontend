@@ -5,13 +5,8 @@ import type { Actions } from "./$types";
 import axios, { AxiosError } from "axios";
 import { error, redirect } from "@sveltejs/kit";
 import { backendUrl, ORIGIN } from "$lib/storages";
-
-interface LoginDataType {
-  accessToken: string;
-  refreshToken: string;
-  accessTokenExpiry: string;
-  refreshTokenExpiry: string;
-}
+import type { LoginDataType } from "$lib/types";
+import { saveCookies } from "$lib/utils";
 
 export const load = async () => {
   const form = await superValidate(zod4(formSchema));
@@ -31,25 +26,13 @@ export const actions = {
     try {
       const responses = await axios.post(backendUrl + "/api/auth/login", {
         user: loginForm.data.email,
-        password: loginForm.data.password
+        password: loginForm.data.password,
+        isPersistent: true,
       });
+      console.log(responses);
       if (responses.status === 200) {
-        const loginData: LoginDataType = responses.data as LoginDataType;
-        cookies.set("_arcpost_rt", loginData.refreshToken, {
-          path: "/",
-          httpOnly: false,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "strict",
-          expires: new Date(loginData.refreshTokenExpiry)
-        });
-        cookies.set("_arcpost_at", loginData.accessToken, {
-          path: "/",
-          httpOnly: false,
-          secure: process.env.NODE_ENV === "production",
-          sameSite: "strict",
-          expires: new Date(loginData.accessTokenExpiry)
-        });
-        return redirect(302, "/");
+        saveCookies(responses, cookies);
+        return message(loginForm, "Logged in.");
       } else {
         return error(500, { message: "Failed to login" });
       }
@@ -62,6 +45,7 @@ export const actions = {
           return fail(401, { loginForm, message: "Invalid email or password" });
         }
       }
+      console.error(e);
       return error(500, { message: "Failed to login" });
     }
   },

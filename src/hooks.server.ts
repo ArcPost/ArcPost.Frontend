@@ -1,3 +1,5 @@
+import {sequence} from "@sveltejs/kit/hooks";
+import * as Sentry from "@sentry/sveltekit";
 import type { Handle } from "@sveltejs/kit";
 import { paraglideMiddleware } from "$lib/paraglide/server";
 
@@ -10,4 +12,5 @@ const handleParaglide: Handle = ({ event, resolve }) =>
     });
   });
 
-export const handle: Handle = handleParaglide;
+export const handle: Handle = sequence(Sentry.sentryHandle(), handleParaglide);
+export const handleError = Sentry.handleErrorWithSentry();

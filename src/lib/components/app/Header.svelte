@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { user } from '$lib/auth';
+	import { isAuthenticated } from '$lib/auth';
 	import { Button } from '$lib/components/ui/button';
 	import { LogIn } from 'lucide-svelte';
 	import { resolve } from '$app/paths';
+	import { Avatar } from 'bits-ui';
 </script>
 
 <header class="bg-neutral-900/50 backdrop-blur-sm shadow-neutral-800/50 shadow-xl py-5 px-10 flex flex-row">
@@ -12,8 +13,8 @@
 	</a>
 
 
-	{#if $user}
-		logined
+	{#if $isAuthenticated}
+		Logged in
 	{:else}
 		<div class="flex items-center justify-between gap-1">
 			<Button variant="link" href={resolve("/auth/register")}>

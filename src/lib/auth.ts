@@ -5,6 +5,9 @@ import { goto } from "$app/navigation";
 import Cookies from "js-cookie";
 import axios from "axios";
 import { backendUrl } from "$lib/storages";
+import type { LoginDataType } from "$lib/types";
+import { saveCookies } from "$lib/utils";
+import axiosInstance from "$lib/axiosInstance";
 
 // Types
 export interface User {
@@ -52,7 +55,7 @@ class AuthService {
     this.isLoading = { subscribe: this._isLoading.subscribe };
 
     if (browser) {
-      await this.initialize();
+      this.initialize();
     }
   }
 
@@ -110,11 +113,6 @@ class AuthService {
     const rt = Cookies.get("_arcpost_rt");
     if (!rt) {
       // no rt
-      if (this.isAuthenticated) {
-        // logout
-        await this._logout();
-        return false;
-      }
       return false;
     }
 
@@ -126,19 +124,25 @@ class AuthService {
       try {
         const response = await axios.post(backendUrl + "/api/auth/refresh", {
           refreshToken: rt,
+          isPersistent: true
         });
-
-        console.log(response);;
 
         if (response.status === 200) {
 
-          // save rt at
+          const loginData: LoginDataType = response.data as LoginDataType;
+
+          Cookies.set("_arcpost_at", loginData.accessToken, {
+            path: "/",
+            httpOnly: false,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            expires: new Date(loginData.accessTokenExpiry)
+          });
 
           return true;
         }
 
-        // Refresh failed, logout
-        await this._logout();
+        await this._logout()
         return false;
       } catch (error) {
         console.error("Token refresh failed:", error);
@@ -159,22 +163,10 @@ class AuthService {
     }
 
     try {
-      // Refresh token anyway
-      const success = await this.refreshToken()
-
-      //
-      // const { data: user, error } = await this.makeRequest<User>("/api/auth/info");
-      //
-      // if (user) {
-      //   this._user.set(user);
-      //   this._isAuthenticated.set(true);
-      // } else {
-      //   if (error !== "Authentication required") {
-      //     console.error("Failed to initialize auth:", error);
-      //   }
-      //   this._user.set(null);
-      //   this._isAuthenticated.set(false);
-      // }
+      const respone = await axiosInstance.get("/api/auth/info");
+      const userData = respone.data as User;
+      this._user.set(userData);
+      this._isAuthenticated.set(true);
     } catch (error) {
       console.error("Auth initialization failed:", error);
       this._user.set(null);
@@ -187,6 +179,7 @@ class AuthService {
 
 
   private async _logout(): Promise<void> {
+    console.log("Logging out");
     try {
       // TODO logout fetch
     } catch (error) {
@@ -194,6 +187,8 @@ class AuthService {
     } finally {
       this._user.set(null);
       this._isAuthenticated.set(false);
+      Cookies.remove("_arcpost_at");
+      Cookies.remove("_arcpost_rt");
     }
   }
 
@@ -225,6 +220,7 @@ class AuthService {
     let AT: string | undefined = Cookies.get("_arcpost_at");
     if (!AT) {
       const success = await this.refreshToken();
+      console.log(success);
       if (success) {
         AT = Cookies.get("_arcpost_at");
       } else {
@@ -237,3 +233,4 @@ class AuthService {
 
 
 export const auth = AuthService.getInstance();
+export const { user, isAuthenticated, isLoading } = auth;
