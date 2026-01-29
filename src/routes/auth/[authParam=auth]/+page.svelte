@@ -7,22 +7,23 @@
 	import { resolve } from '$app/paths';
 	import { Separator } from '$lib/components/ui/separator';
 	import { Send } from 'lucide-svelte';
-	import type { PageProps } from './$types';
 	import { superForm } from 'sveltekit-superforms';
 	import toaster from '$lib/utils/toaster';
+  import { goto } from "$app/navigation";
 
 	type loginState = 'login' | 'register' | 'forgot' | 'oauth' | string;
 	let pageState = $derived<loginState>(page.params.authParam || 'login');
 
 	let sent = $state<boolean>(false);
+  let loading = $state<boolean>(false);
 
 
 	let { data } = $props();
 
 	let { form, enhance, errors } = superForm(data.form, {
 		onResult: ({ result }) => {
-
 			console.log(result);
+      loading = false;
 			if (result.type === "error") {
 				toaster.error(result.error.message);
 			} else if (result.type === "failure") {
@@ -37,20 +38,21 @@
 				sent = true;
 			}
 			if (result.status === 200) {
-				toaster.success("Success!");
+        console.log(result);
+        if (result.data.form.message === "login_success") {
+          toaster.success("Login Success!");
+          goto(resolve("/"))
+        }
 			}
 
 			console.log(result, cancel);
 		}
 	});
-
-
-	let formElement: HTMLFormElement;
 </script>
 
 {JSON.stringify($errors)}
 
-<form method="POST" use:enhance bind:this={formElement} action="?/{pageState}">
+<form method="POST" use:enhance action="?/{pageState}">
 	<div class="w-full h-screen flex justify-center items-center">
 		<Card.Root class="-my-4 w-full max-w-sm">
 			{#if pageState === 'register'}
@@ -140,7 +142,9 @@
 					</div>
 				</Card.Content>
 				<Card.Footer class="flex-col gap-5">
-					<Button type="submit" name="action" formaction="?/{pageState}" class="w-full" colors="success">
+					<Button type="submit" name="action" formaction="?/{pageState}" class="w-full" colors="success" onclick={() => {
+            loading = true;
+					}} loading={loading}>
 						{{
 							login: "Login",
 							register: "Register",
@@ -151,6 +155,8 @@
 					<Separator />
 
 					<Button class="w-full" disabled>Continue with Google</Button>
+
+          <Button class="text-neutral-400" variant="link">Have problems registering / logging in ?</Button>
 				</Card.Footer>
 			{/if}
 		</Card.Root>

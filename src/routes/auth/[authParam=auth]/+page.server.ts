@@ -3,9 +3,8 @@ import { zod4 } from "sveltekit-superforms/adapters";
 import { formSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schema";
 import type { Actions } from "./$types";
 import axios, { AxiosError } from "axios";
-import { error, redirect } from "@sveltejs/kit";
+import { error } from "@sveltejs/kit";
 import { backendUrl, ORIGIN } from "$lib/storages";
-import type { LoginDataType } from "$lib/types";
 import { saveCookies } from "$lib/utils";
 
 export const load = async () => {
@@ -21,7 +20,8 @@ export const actions = {
   login: async ({ request, cookies }) => {
     const loginForm = await superValidate(request, zod4(loginSchema));
 
-    if (!loginForm.valid) return fail(400, { loginForm });
+
+    if (!loginForm.valid) return fail(400, { loginForm, message: "Invalid form." });
 
     try {
       const responses = await axios.post(backendUrl + "/api/auth/login", {
@@ -32,7 +32,7 @@ export const actions = {
       console.log(responses);
       if (responses.status === 200) {
         saveCookies(responses, cookies);
-        return message(loginForm, "Logged in.");
+        return message(loginForm, "login_success");
       } else {
         return error(500, { message: "Failed to login" });
       }

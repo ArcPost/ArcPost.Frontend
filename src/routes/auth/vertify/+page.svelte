@@ -1,7 +1,7 @@
 <script lang="ts">
 
 	import { page } from '$app/state';
-	import { CircleCheck, GlobeX } from 'lucide-svelte';
+  import { CircleCheck, CircleX, GlobeX } from "lucide-svelte";
 	import { Spinner } from '$lib/components/ui/spinner';
 	import axios from 'axios';
 	import { backendUrl } from '$lib/storages';
@@ -49,5 +49,12 @@
 			<Button href={resolve("/auth/login")}>Back to Login</Button>
 		</div>
 	{:else}
+
+    <div class="flex flex-col items-center gap-5">
+      <CircleX size="128" />
+      <span class="text-2xl text-center">
+        Verification Failed.
+			</span>
+    </div>
 	{/if}
 </div>

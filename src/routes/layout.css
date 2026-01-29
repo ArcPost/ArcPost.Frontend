@@ -24,11 +24,13 @@ body {
 
     min-height: 100vh;
     margin: 0;
+
+    animation: bg-move 90s linear infinite;
 }
 
 .background {
     position: relative;
-    --trangle-height: 300px;
+    --trangle-height: 150px;
     --trangle-width: calc(calc(var(--trangle-height) * sin(30deg)) / sin(60deg));
 
     background: linear-gradient(120deg, transparent 75%, #1e1e1e 75%) 0 0,
@@ -37,5 +39,19 @@ body {
     linear-gradient(240deg, transparent 75%, #1e1e1e 75%) calc(var(--trangle-width) / 2) calc(var(--trangle-height) / 2),
     linear-gradient(#292929 50%, #292929 50%);
     background-size: var(--trangle-width) var(--trangle-height);
+
+    animation: bg-move 90s linear infinite;
+
 }
 
+
+@keyframes bg-move {
+
+    from {
+        background-position-x: 100%, right;
+    }
+    to {
+
+        background-position-x: 0%, left;
+    }
+}
