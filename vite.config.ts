@@ -6,7 +6,7 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [sentrySvelteKit({
+  plugins: [ sentrySvelteKit({
     org: "arcpost",
     project: "javascript-sveltekit"
   }), tailwindcss(), sveltekit(), devtoolsJson(), paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/lib/paraglide" })]

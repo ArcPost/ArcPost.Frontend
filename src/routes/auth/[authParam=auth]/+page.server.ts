@@ -20,14 +20,13 @@ export const actions = {
   login: async ({ request, cookies }) => {
     const loginForm = await superValidate(request, zod4(loginSchema));
 
-
     if (!loginForm.valid) return fail(400, { loginForm, message: "Invalid form." });
 
     try {
       const responses = await axios.post(backendUrl + "/api/auth/login", {
         user: loginForm.data.email,
         password: loginForm.data.password,
-        isPersistent: true,
+        isPersistent: true
       });
       console.log(responses);
       if (responses.status === 200) {
@@ -78,7 +77,31 @@ export const actions = {
 
     if (!forgotForm.valid) return fail(400, { forgotForm });
 
-    // TODO: Register user
-    return message(forgotForm, "Reset form submitted");
+    const response = await axios.post(backendUrl + "/api/auth/forgot-password", {
+      email: forgotForm.data.email,
+      callbackUrl: ORIGIN + "/auth/reset-password"
+    });
+
+    if (response.status === 200) {
+      return message(forgotForm, "Reset password email sent!");
+    } else {
+      return fail(500, { message: "Failed to send email" });
+    }  },
+
+  resend: async ({ request }) => {
+    const resendForm = await superValidate(request, zod4(resetPasswordSchema));
+
+    if (!resendForm.valid) return fail(400, { resendForm });
+
+    const response = await axios.post(backendUrl + "/api/auth/resend-confirmation", {
+      email: resendForm.data.email,
+      callbackUrl: ORIGIN + "/auth/vertify"
+    });
+
+    if (response.status === 200) {
+      return message(resendForm, "Confirmation email sent!");
+    } else {
+      return fail(500, { message: "Failed to send email" });
+    }
   }
 } satisfies Actions;

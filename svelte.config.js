@@ -1,5 +1,6 @@
 import adapter from 
     "@sveltejs/adapter-vercel";
+import path from "path";
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -14,7 +15,7 @@ const config = {
       instrumentation: {
         server: true
       }
-    }
+    },
   },
   compilerOptions: {
     experimental: {

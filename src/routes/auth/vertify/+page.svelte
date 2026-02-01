@@ -13,12 +13,15 @@
 
 	let success = $state<boolean | null>(null);
 
+	console.log(page.url.search);
+
 	$effect(() => {
 		axios.get(backendUrl + '/api/auth/confirm-email' + page.url.search).then((res) => {
 			if (res.status === 200) {
 				success = true;
 			}
 		}).catch((err) => {
+			console.error(err);
 			success = false;
 		});
 	});
@@ -49,7 +52,6 @@
 			<Button href={resolve("/auth/login")}>Back to Login</Button>
 		</div>
 	{:else}
-
     <div class="flex flex-col items-center gap-5">
       <CircleX size="128" />
       <span class="text-2xl text-center">

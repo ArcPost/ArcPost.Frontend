@@ -66,48 +66,6 @@ class AuthService {
     return AuthService.instance;
   }
 
-  private async makeRequest<T>(
-    endpoint: string,
-    options: RequestInit = {},
-    skipAuth = false
-  ): Promise<{ data: T | null; error: string | null }> {
-    try {
-      const response = await fetch(endpoint, {
-        ...options,
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-          ...options.headers
-        }
-      });
-
-      // Handle 401 Unauthorized - token expired
-      if (!skipAuth && response.status === 401) {
-        // refresh token
-        const refreshed = await this.refreshToken();
-        if (refreshed) {
-          // retry
-          return this.makeRequest<T>(endpoint, options, true);
-        }
-        return { data: null, error: "Authentication required" };
-      }
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ message: "Request failed" }));
-        return {
-          data: null,
-          error: error.message || `Request failed with status ${response.status}`
-        };
-      }
-
-      const data = (await response.json()) as T;
-      return { data, error: null };
-    } catch (error) {
-      console.error(`Request to ${endpoint} failed:`, error);
-      return { data: null, error: "Network error" };
-    }
-  }
-
   private async refreshToken(): Promise<boolean> {
     // Check if have rt
     const rt = Cookies.get("_arcpost_rt");

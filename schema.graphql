@@ -1,0 +1,140 @@
+schema {
+  query: QueryEntry
+  mutation: MutationEntry
+}
+
+"""
+The purpose of the `cost` directive is to define a `weight` for GraphQL types, fields, and arguments. Static analysis can use these weights when calculating the overall cost of a query or response.
+"""
+directive @cost(
+  """
+  The `weight` argument defines what value to add to the overall cost for every appearance, or possible appearance, of a type, field, argument, etc.
+  """
+  weight: String!
+) on ARGUMENT_DEFINITION | ENUM | FIELD_DEFINITION | INPUT_FIELD_DEFINITION | OBJECT | SCALAR
+
+"""Defines when a policy shall be executed."""
+enum ApplyPolicy {
+  """After the resolver was executed."""
+  AFTER_RESOLVER
+
+  """Before the resolver was executed."""
+  BEFORE_RESOLVER
+
+  """The policy is applied in the validation step before the execution."""
+  VALIDATION
+}
+
+type ArcCreatePackage {
+  collaborationName: String
+  collaborators: [UUID!]!
+  comments: [Comment!]!
+  createdAt: DateTime!
+  dislikedBy: [UUID!]!
+  downloadUrl: String
+  downloadedBy: [UUID!]!
+  id: UUID!
+  identifier: String!
+  invitedUsers: [UUID!]!
+  jacketUrl: String
+  likedBy: [UUID!]!
+  patchRefList: [FullPatchOfGuid!]!
+  savedBy: [UUID!]!
+  totalDownloadCount: Int!
+  uniqueDownloadCount: Int!
+  updatedAt: DateTime
+  uploaderId: UUID!
+}
+
+enum ChartClassifier {
+  NORMAL
+  NOT_ARCAEA
+  SPECIAL
+}
+
+input ChartMetadataInput {
+  classifier: ChartClassifier!
+  explicit: Boolean
+  isHidden: Boolean
+  photosensitive: Boolean
+  previewUrl: String
+}
+
+type Comment {
+  createdAt: DateTime!
+  description: String!
+  dislikedBy: [UUID!]!
+  id: UUID!
+  likedBy: [UUID!]!
+  title: String!
+  userId: UUID!
+}
+
+enum ContentWarningType {
+  EXPLICIT
+  PHOTOSENSITIVE
+}
+
+"""The `DateTime` scalar represents an ISO-8601 compliant date time type."""
+scalar DateTime
+
+type FollowUserResponse {
+  currentFollowersCount: Int!
+  isFollowing: Boolean!
+  isSuccess: Boolean!
+}
+
+type FullPatchOfGuid {
+  note: String!
+  patchContent: UUID!
+  time: DateTime!
+}
+
+type MutationEntry {
+  deleteArcCreatePackage(packageId: UUID!, packageType: String!): Boolean!
+  followUser(isUnfollow: Boolean!, targetId: UUID!): FollowUserResponse
+  updateUserData(updateInput: UserMetadataUpdateInput!): UserMetadataReturn
+  uploadArcCreatePackage(file: Upload!, genre: SongGenre!, metadata: [ChartMetadataInput!]!, showcaseChartIndex: Int): ArcCreatePackage
+}
+
+type QueryEntry {
+  currentUser: UserMetadataReturn
+  packageById(id: UUID!, type: String!): ArcCreatePackage
+  packageByIdRange(ids: [UUID!]!, type: String!): [ArcCreatePackage!]
+  userById(id: UUID!): UserMetadataReturn
+  userByUserName(userName: String!): UserMetadataReturn
+}
+
+enum SongGenre {
+  GAMES_OST
+  OTHERS
+  POP
+  RHYTHM_GAMES
+  TOU_HOU
+  VOCALOID
+}
+
+scalar UUID
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+type UserMetadataReturn {
+  avatarUrl: String
+  contentPreferences: [ContentWarningType!]!
+  createdAt: DateTime!
+  description: String
+  email: String!
+  emailConfirmed: Boolean!
+  followers: [UUID!]!
+  following: [UUID!]!
+  id: UUID!
+  nickName: String
+  updatedAt: DateTime
+}
+
+input UserMetadataUpdateInput {
+  contentPreferences: [ContentWarningType!]
+  description: String
+  nickName: String
+}
