@@ -2,10 +2,11 @@ import { superValidate } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 import { formSchema } from "../routes/auth/[authParam=auth]/schema";
 
-export interface User {
+export interface UserData  {
   id: string,
-  username: string,
-  email: string,
+  userName: string,
+  avatarUrl: string,
+  nickName: string,
 }
 
 export interface LoginDataType {

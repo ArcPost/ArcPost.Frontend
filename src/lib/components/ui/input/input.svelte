@@ -62,3 +62,9 @@
 	</small>
 {/if}
 </div>
+
+<style>
+	small {
+			white-space: pre-wrap;
+	}
+</style>

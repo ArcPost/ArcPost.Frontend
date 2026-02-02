@@ -1,7 +1,6 @@
 import { message, superValidate, fail, setError } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 import { formSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schema";
-import type { Actions } from "./$types";
 import axios, { AxiosError } from "axios";
 import { error } from "@sveltejs/kit";
 import { backendUrl, ORIGIN } from "$lib/storages";
@@ -50,7 +49,11 @@ export const actions = {
   },
 
   register: async ({ request }) => {
+    console.log(request);
+
     const registerForm = await superValidate(request, zod4(registerSchema));
+
+    console.log(registerForm.data);
 
     if (!registerForm.valid) return fail(400, { registerForm });
 
@@ -104,4 +107,4 @@ export const actions = {
       return fail(500, { message: "Failed to send email" });
     }
   }
-} satisfies Actions;
+};

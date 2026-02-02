@@ -1,7 +1,8 @@
-query UserData($userId: UUID!) {
-    userById(id: $userId) {
+query HeaderUserData {
+    currentUser {
         avatarUrl
         nickName
         id
+        userName
     }
 }

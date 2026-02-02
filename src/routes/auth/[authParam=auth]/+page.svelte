@@ -9,10 +9,11 @@
 	import { resolve } from '$app/paths';
 	import { Separator } from '$lib/components/ui/separator';
 	import { Send } from 'lucide-svelte';
-	import { superForm } from 'sveltekit-superforms';
+	import { type FormOptions, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import toaster from '$lib/utils/toaster';
 	import { goto } from '$app/navigation';
 	import { redirect } from '@sveltejs/kit';
+	import { passwordRegex } from '$lib/storages';
 
 	type loginState = 'login' | 'register' | 'forgot' | 'resend' | 'oauth' | string;
 	let pageState = $derived<loginState>(page.params.authParam || 'login');
@@ -20,10 +21,19 @@
 	let sent = $state<boolean>(false);
 	let loading = $state<boolean>(false);
 
+	interface FormData {
+		email: string;
+		password: string;
+		confirmPassword: string;
+		username: string;
+		[key: string]: string;
+	}
+
 
 	let { data } = $props();
 
-	let { form, enhance, errors } = superForm(data.form, {
+	const formData = data.form as SuperValidated<FormData>;
+	const formOptions = {
 		onResult: ({ result }) => {
 			console.log(result);
 			loading = false;
@@ -37,20 +47,21 @@
 			console.log(result);
 		},
 		onUpdate: ({ result, cancel }) => {
-			if (result.status === 200 && ['register', 'forgot', "resend"].includes(pageState)) {
+			if (result.status === 200 && ['register', 'forgot', 'resend'].includes(pageState)) {
 				sent = true;
 			}
 			if (result.status === 200) {
 				console.log(result);
 				if (result.data.form.message === 'login_success') {
 					toaster.success('Login Success!');
-					window.location.pathname = "/"
+					window.location.pathname = '/';
 				}
 			}
 
 			console.log(result, cancel);
 		}
-	});
+	} as FormOptions<FormData>;
+	let { form, enhance, errors } = superForm<FormData>(formData, formOptions);
 
 </script>
 
@@ -120,7 +131,7 @@
 						{#if pageState === "register"}
 							<div class="grid gap-2">
 								<div class="flex items-center">
-									<Label for="password">Username</Label>
+									<Label for="username">Username</Label>
 								</div>
 								<Input name="username" type="text" required bind:value={$form.username} error={$errors?.username} />
 							</div>
@@ -139,7 +150,19 @@
 										</a>
 									{/if}
 								</div>
-								<Input name="password" type="password" required bind:value={$form.password} error={$errors?.password} />
+
+								<Input
+									required
+									type="password"
+									name="password"
+									bind:value={$form.password}
+									error={$errors?.password || (pageState === "register" && (!passwordRegex.test($form.password) && $form.password?.length > 0) ? [
+            "Password must: \n" +
+             "- More than 8 characters.\n" +
+              "- At lease 1 Upper and Lower Case alphabetic characters.\n" +
+              "- At lease 1 number characters."
+            ] : [])}
+								/>
 							</div>
 						{/if}
 						{#if pageState === "register"}
@@ -148,7 +171,7 @@
 									<Label for="confirmPassword">Confirm Password</Label>
 								</div>
 								<Input name="confirmPassword" type="password" required bind:value={$form.confirmPassword}
-											 error={$errors?.confirmPassword} />
+											 error={$errors?.confirmPassword || ($form.password !== $form.confirmPassword && $form.confirmPassword?.length > 0)? ["Password didn't match!"] : []} />
 							</div>
 						{/if}
 					</div>
@@ -161,7 +184,10 @@
 							register: ["email", "username", "password", "confirmPassword"],
 							forgot: ["email"],
 							resend: ["email"],
-					}[pageState]?.every(key =>  Boolean($form[key]))}>
+					}[pageState]?.every(key =>  Boolean($form[key]))
+					|| (
+						(pageState === "register") && ($form.password !== $form.confirmPassword)
+					)}>
 						{{
 							login: "Login",
 							register: "Register",
@@ -194,6 +220,6 @@
 		</Card.Root>
 	</div>
 
-  {JSON.stringify(Object.keys($form))}
-  {JSON.stringify(($form))}
+	{JSON.stringify(Object.keys($form))}
+	{JSON.stringify(($form))}
 </form>

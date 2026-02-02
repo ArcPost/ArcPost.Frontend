@@ -9,14 +9,14 @@
 	import { resolve } from '$app/paths';
 
 	let userId = page.url.searchParams.get('userId');
-	let code = page.url.searchParams.get('code');
+	let code = page.url.searchParams.get('code') || page.url.searchParams.get('amp;code');;
 
 	let success = $state<boolean | null>(null);
 
 	console.log(page.url.search);
 
 	$effect(() => {
-		axios.get(backendUrl + '/api/auth/confirm-email' + page.url.search).then((res) => {
+		axios.get(backendUrl + '/api/auth/confirm-email' + page.url.search.replace("amp;", "")).then((res) => {
 			if (res.status === 200) {
 				success = true;
 			}
