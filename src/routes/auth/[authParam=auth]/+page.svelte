@@ -156,7 +156,12 @@
 				<Card.Footer class="flex-col gap-5">
 					<Button type="submit" name="action" formaction="?/{pageState}" class="w-full" colors="success" onclick={() => {
             loading = true;
-					}}>
+					}} disabled={!{
+							login: ["email", "password"],
+							register: ["email", "username", "password", "confirmPassword"],
+							forgot: ["email"],
+							resend: ["email"],
+					}[pageState]?.every(key =>  Boolean($form[key]))}>
 						{{
 							login: "Login",
 							register: "Register",
@@ -188,4 +193,7 @@
 			{/if}
 		</Card.Root>
 	</div>
+
+  {JSON.stringify(Object.keys($form))}
+  {JSON.stringify(($form))}
 </form>
