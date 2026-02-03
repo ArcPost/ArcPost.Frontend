@@ -8,6 +8,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [ sentrySvelteKit({
     org: "arcpost",
-    project: "javascript-sveltekit"
+    project: "javascript-sveltekit",
+    adapter: "vercel"
   }), tailwindcss(), sveltekit(), devtoolsJson(), paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/lib/paraglide" })]
 });

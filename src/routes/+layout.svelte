@@ -20,7 +20,7 @@
 
 <Header />
 
-<div class="mt-[-2.5em] body">
+<div class="mt-[-2.5em] body h-full">
 	{@render children()}
 </div>
 

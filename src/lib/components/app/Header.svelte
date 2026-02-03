@@ -8,6 +8,7 @@
 	import type { UserData } from '$lib/types';
 	import * as Avatar from "$lib/components/ui/avatar/index.js";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
+	import { goto } from '$app/navigation';
 
 	let userData = $state<UserData | null>(null);
 
@@ -16,8 +17,7 @@
 
 		if (userId) {
 			console.log(userId);
-			gql.request(HeaderUserData).then((data) => {
-
+			gql.request_authed(HeaderUserData).then((data) => {
 				console.log(data.userById);
 				userData = data.currentUser as UserData;
 			});
@@ -31,7 +31,7 @@
 		<span class="text-2xl font-bold">ArcPost</span>
 		<sub>α0.1</sub>
 	</a>
-	<div class="grow"/>
+	<div class="grow"></div>
 
 	{#if $isAuthenticated && userData}
 		<DropdownMenu.Root>
@@ -50,7 +50,7 @@
 						<DropdownMenu.Label class="text-2xl">{userData.userName}</DropdownMenu.Label>
 					{/if}
 					<DropdownMenu.Separator />
-					<DropdownMenu.Item><Settings/> Settings</DropdownMenu.Item>
+					<DropdownMenu.Item onclick={() => goto(resolve("/settings"))}><Settings/> Settings</DropdownMenu.Item>
 					<DropdownMenu.Item class="text-red-500" onclick={() => {
 						auth.logout();
 						window.location.reload();

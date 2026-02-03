@@ -1,3 +1,4 @@
+import type { Actions } from "./$types";
 import { message, superValidate, fail, setError } from "sveltekit-superforms";
 import { zod4 } from "sveltekit-superforms/adapters";
 import { formSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schema";
@@ -16,7 +17,7 @@ export const load = async () => {
 };
 
 export const actions = {
-  login: async ({ request, cookies }) => {
+  login: async ({ request, cookies }): Promise<Actions> => {
     const loginForm = await superValidate(request, zod4(loginSchema));
 
     if (!loginForm.valid) return fail(400, { loginForm, message: "Invalid form." });
@@ -107,4 +108,4 @@ export const actions = {
       return fail(500, { message: "Failed to send email" });
     }
   }
-};
+} satisfies Actions;
