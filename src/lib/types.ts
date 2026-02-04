@@ -25,3 +25,9 @@ export interface IUserSettings {
   description: string;
   contentPreferences: ("EXPLICIT" | "PHOTOSENSITIVE")[];
 }
+
+export interface FollowUserResponse {
+  isSuccess: boolean;
+  currentFollowersCount: number;
+  isFollowing: boolean;
+}

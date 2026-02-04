@@ -8,7 +8,7 @@
 	import { gql } from '$lib/gql';
 	import { UserData } from '$lib/api/queries';
 	import type { IUserData } from '$lib/types';
-	import { user  } from '$lib/auth';
+	import { user } from '$lib/auth';
 	import { userData } from '$lib/storages';
 
 	let { children } = $props();
@@ -24,7 +24,7 @@
 				userData.set(data.currentUser as IUserData);
 			});
 		}
-	})
+	});
 </script>
 
 <svelte:head>
@@ -32,23 +32,24 @@
 	<title>ArcPost</title>
 </svelte:head>
 
-<Header />
 
-<div class="mt-[-2.5em] body h-full">
-	{@render children()}
-</div>
+	<Header />
 
-<Footer />
+	<div class="mt-[-2.5em] body min-h-full">
+		{@render children()}
+		<Footer />
 
-<Toaster
-	toastOptions={{
+	</div>
+
+	<Toaster
+		toastOptions={{
     style: "padding: 0.5rem 1rem; color: white; border-radius: 0.25rem; border-width: 1px; border-color: rgb(245,245,245,0.1); background-color: rgb(229,229,229,0.1); box-shadow: 0 0 #0000, 0 0 #0000, 0 4px 6px -1px rgb(0,0,0,0.1), 0 2px 4px -2px rgb(0,0,0,0.1); backdrop-filter: blur(4px);",
     position: "bottom-right"
   }}
-/>
+	/>
 
 <style>
-	.body {
-			height: calc(100vh - 2.5em);
-	}
+    .body {
+        height: calc(100vh - 2.5em);
+    }
 </style>

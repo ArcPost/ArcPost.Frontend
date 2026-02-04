@@ -1,0 +1,9 @@
+query UserDataByUserName($userName: String!) {
+    userByName(userName: $userName) {
+        avatarUrl
+        nickName
+        userName
+        description
+        id
+    }
+}

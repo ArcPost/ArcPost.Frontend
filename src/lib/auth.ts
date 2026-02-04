@@ -68,7 +68,9 @@ class AuthService {
 
   private async refreshToken(): Promise<boolean> {
     // Check if have rt
+    console.log("refleshing at");
     const rt = Cookies.get("_arcpost_rt");
+    console.log("rt:", rt);
     if (!rt) {
       // no rt
       return false;

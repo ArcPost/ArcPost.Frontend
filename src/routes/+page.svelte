@@ -3,4 +3,3 @@
 
 </script>
 
-This is the home page

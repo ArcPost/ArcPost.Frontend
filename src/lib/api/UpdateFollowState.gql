@@ -1,0 +1,7 @@
+mutation UpdateFollowState($targetId: UUID!, $action: FollowAction!) {
+    updateFollowState(targetId: $targetId, action: $action) {
+        isSuccess
+        currentFollowersCount
+        isFollowing
+    }
+}

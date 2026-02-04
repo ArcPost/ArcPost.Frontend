@@ -12,23 +12,14 @@
 
     color-scheme: light dark;
     color: white;
-    background-color: #242424;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-}
 
-body {
 
-    min-height: 100vh;
-    margin: 0;
-
-}
-
-.background {
-    position: relative;
+    /* Background */
     --trangle-height: 150px;
     --trangle-width: calc(calc(var(--trangle-height) * sin(30deg)) / sin(60deg));
 
@@ -40,3 +31,14 @@ body {
     background-size: var(--trangle-width) var(--trangle-height);
 }
 
+body {
+
+    min-height: 100vh;
+    margin: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: transparent;
+
+}

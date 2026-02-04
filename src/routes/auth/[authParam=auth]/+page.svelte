@@ -4,7 +4,6 @@
 	import { Input } from '$lib/components/ui/input';
 	import * as Card from '$lib/components/ui/card';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Separator } from '$lib/components/ui/separator';
@@ -12,7 +11,6 @@
 	import { type FormOptions, superForm, type SuperValidated } from 'sveltekit-superforms';
 	import toaster from '$lib/utils/toaster';
 	import { goto } from '$app/navigation';
-	import { redirect } from '@sveltejs/kit';
 	import { passwordRegex } from '$lib/storages';
 
 	type loginState = 'login' | 'register' | 'forgot' | 'resend' | 'oauth' | string;
