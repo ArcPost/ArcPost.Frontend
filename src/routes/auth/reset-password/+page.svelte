@@ -21,7 +21,7 @@
 
 
 	async function resetPassword() {
-		await axios.post(backendUrl + '/api/auth/reset-password', {
+		await axios.post(backendUrl + '/auth/reset-password', {
 			email,
 			resetCode,
 			newPassword: new_password

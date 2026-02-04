@@ -80,7 +80,7 @@ class AuthService {
 
     this.refreshPromise = (async () => {
       try {
-        const response = await axios.post(backendUrl + "/api/auth/refresh", {
+        const response = await axios.post(backendUrl + "/auth/refresh", {
           refreshToken: rt,
           isPersistent: true
         });
@@ -121,7 +121,7 @@ class AuthService {
     }
 
     try {
-      const respone = await axiosInstance.get("/api/auth/info");
+      const respone = await axiosInstance.get("/auth/info");
       const userData = respone.data as User;
       this._user.set(userData);
       this._isAuthenticated.set(true);

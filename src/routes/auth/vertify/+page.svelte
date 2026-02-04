@@ -16,7 +16,7 @@
 	console.log(page.url.search);
 
 	$effect(() => {
-		axios.get(backendUrl + '/api/auth/confirm-email' + page.url.search.replace("amp;", "")).then((res) => {
+		axios.get(backendUrl + '/auth/confirm-email' + page.url.search.replace("amp;", "")).then((res) => {
 			if (res.status === 200) {
 				success = true;
 			}

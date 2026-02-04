@@ -1,0 +1,5 @@
+mutation UploadUserAvatar($file: Upload!) {
+    uploadUserAvatar(file: $file) {
+        avatarUrl
+    }
+}

@@ -2,7 +2,8 @@ query HeaderUserData {
     currentUser {
         avatarUrl
         nickName
-        id
+        email
         userName
+        description
     }
 }

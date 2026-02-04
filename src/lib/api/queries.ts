@@ -1,4 +1,9 @@
-import HeaderUserDataRaw from "./HeaderUserData.gql?raw";
+import UserDataRaw from "./UserData.gql?raw";
+import UserSettingsRaw from "./UserSettings.gql?raw";
+import UpdateUserMetadataRaw from "./UpdateUserMetadata.gql?raw";
+import UploadUserAvatarRaw from "./UploadUserAvatar.gql?raw";
 
-export const HeaderUserData = HeaderUserDataRaw as string;
-
+export const UserData = UserDataRaw as string;
+export const UserSettings = UserSettingsRaw as string;
+export const UpdateUserMetadata = UpdateUserMetadataRaw as string;
+export const UploadUserAvatar = UploadUserAvatarRaw as string;

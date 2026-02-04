@@ -1,0 +1,10 @@
+query UserData {
+    currentUser {
+        avatarUrl
+        nickName
+        id
+        userName
+        description
+        contentPreferences
+    }
+}

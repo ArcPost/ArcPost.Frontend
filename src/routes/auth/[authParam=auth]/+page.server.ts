@@ -23,7 +23,7 @@ export const actions = {
     if (!loginForm.valid) return fail(400, { loginForm, message: "Invalid form." });
 
     try {
-      const responses = await axios.post(backendUrl + "/api/auth/login", {
+      const responses = await axios.post(backendUrl + "/auth/login", {
         user: loginForm.data.email,
         password: loginForm.data.password,
         isPersistent: true
@@ -63,7 +63,7 @@ export const actions = {
     }
 
     try {
-      const responses = await axios.post(backendUrl + "/api/auth/register", {
+      const responses = await axios.post(backendUrl + "/auth/register", {
         ...registerForm.data,
         callbackUrl: ORIGIN + "/auth/vertify"
       });
@@ -81,7 +81,7 @@ export const actions = {
 
     if (!forgotForm.valid) return fail(400, { forgotForm });
 
-    const response = await axios.post(backendUrl + "/api/auth/forgot-password", {
+    const response = await axios.post(backendUrl + "/auth/forgot-password", {
       email: forgotForm.data.email,
       callbackUrl: ORIGIN + "/auth/reset-password"
     });
@@ -97,7 +97,7 @@ export const actions = {
 
     if (!resendForm.valid) return fail(400, { resendForm });
 
-    const response = await axios.post(backendUrl + "/api/auth/resend-confirmation", {
+    const response = await axios.post(backendUrl + "/auth/resend-confirmation", {
       email: resendForm.data.email,
       callbackUrl: ORIGIN + "/auth/vertify"
     });

@@ -12,6 +12,6 @@
 <TabsPrimitive.Content
 	bind:ref
 	data-slot="tabs-content"
-	class={cn("flex-1 outline-none", className)}
+	class={cn("overflow-auto p-5 flex-1 outline-none gap-5 flex flex-col", className)}
 	{...restProps}
 />

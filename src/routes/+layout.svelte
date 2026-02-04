@@ -5,12 +5,26 @@
 	import Header from '$lib/components/app/Header.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
 	import toast, { Toaster } from 'svelte-french-toast';
-	import { auth } from '$lib/auth';
-	import { logger } from '@sentry/sveltekit';
+	import { gql } from '$lib/gql';
+	import { UserData } from '$lib/api/queries';
+	import type { IUserData } from '$lib/types';
+	import { user  } from '$lib/auth';
+	import { userData } from '$lib/storages';
 
 	let { children } = $props();
 
-	logger.info('Test log');
+
+	$effect(() => {
+		let userId = $user?.id;
+
+		if (userId) {
+			console.log(userId);
+			gql.request_authed(UserData).then((data) => {
+				console.log(data.userById);
+				userData.set(data.currentUser as IUserData);
+			});
+		}
+	})
 </script>
 
 <svelte:head>

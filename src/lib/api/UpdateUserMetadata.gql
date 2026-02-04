@@ -1,0 +1,7 @@
+mutation UpdateUserMetadata($updateInput: UserMetadataUpdateInput!) {
+    updateUserData(updateInput: $updateInput) {
+        nickName,
+        description,
+        contentPreferences
+    }
+}
