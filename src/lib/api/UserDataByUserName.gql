@@ -5,5 +5,8 @@ query UserDataByUserName($userName: String!) {
         userName
         description
         id
+        createdAt
+        followers
+        following
     }
 }

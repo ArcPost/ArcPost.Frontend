@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { gql } from '$lib/gql';
-	import { UserDataByUserName } from '$lib/api/queries';
-	import type { IUserData } from '$lib/types';
-	import { UserPlus, UserX } from 'lucide-svelte';
+	import { UpdateFollowState, UserDataByUserName } from '$lib/api/queries';
+	import type { FollowUserResponse, IUserData, IUserDataDetails } from '$lib/types';
+	import { Check, UserPlus, UserX } from 'lucide-svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { cn } from '$lib/utils';
 	import { blurClasses } from '$lib/storages';
+	import { userData } from '$lib/storages';
 	import * as Avatar from '$lib/components/ui/avatar';
 
 	const userName = page.params.userId;
 
 	let notFound = $state<boolean>(false);
-	let userData: IUserData | null = $state<IUserData | null>(null);
+	let userDetails: IUserDataDetails | null = $state<IUserDataDetails | null>(null);
 
 	$effect(() => {
 
@@ -20,12 +21,29 @@
 			userName
 		}).then(res => {
 			console.log(res);
-			userData = res.userByName as IUserData;
+			userDetails = res.userByName as IUserDataDetails;
 		}).catch(err => {
 			console.log(err);
 			notFound = true;
 		});
 	});
+
+
+	async function toggleFollow () {
+		if (!userDetails) return;
+		const res = await gql.request_authed(UpdateFollowState, {
+			targetId: userDetails.id,
+			action: (userDetails.followers.includes($userData?.id || "")) ? "UNFOLLOW" : "FOLLOW"
+		})
+
+		console.log(res.updateFollowState);
+		const result = res.updateFollowState as FollowUserResponse;
+		if (result.isSuccess) {
+			userDetails.followers = (userDetails.followers.includes($userData?.id || ""))
+			? userDetails.followers.filter(uid => uid !== $userData?.id)
+			: [...userDetails.followers, $userData?.id || ""];
+		}
+	}
 
 </script>
 
@@ -39,7 +57,7 @@
 			<Button onclick={() => history.back()}>Back</Button>
 		</div>
 
-	{:else if userData}
+	{:else if userDetails}
 
 
 		<div class="w-200 min-h-full mt-100">
@@ -48,25 +66,36 @@
 
 				<div class="flex gap-5">
 					<Avatar.Root class="size-48 -mt-30 bg-[#242424]">
-						<Avatar.Image src={userData.avatarUrl} />
-						<Avatar.Fallback class="text-9xl">{(userData.nickName || userData.userName || "?")[0]}</Avatar.Fallback>
+						<Avatar.Image src={userDetails.avatarUrl} />
+						<Avatar.Fallback
+							class="text-9xl">{(userDetails.nickName || userDetails.userName || "?")[0]}</Avatar.Fallback>
 					</Avatar.Root>
 
 					<div class="flex flex-col flex-1">
 
-						{#if userData.nickName}
-							<span class="text-4xl font-bold">{userData.nickName}</span>
-							<span class="text-xl">{userData.userName}</span>
+						{#if userDetails.nickName}
+							<span class="text-4xl font-bold">{userDetails.nickName}</span>
+							<span class="text-xl">{userDetails.userName}</span>
 						{:else}
-							<span class="text-4xl font-bold">{userData.userName}</span>
+							<span class="text-4xl font-bold">{userDetails.userName}</span>
 						{/if}
-						<span class="text-neutral-600">{userData.id}</span>
+						<span class="text-neutral-600">{userDetails.id}</span>
 					</div>
 
-					<Button size="lg"><UserPlus /> Follow</Button>
+					{#if userDetails.followers.includes($userData?.id || "")}
+						<Button size="lg" onclick={toggleFollow} colors="success">
+							<Check />
+							Followed
+						</Button>
+					{:else}
+						<Button size="lg" onclick={toggleFollow}>
+							<UserPlus />
+							Follow
+						</Button>
+					{/if}
 				</div>
 
-				<pre class="border-l-neutral-400/50 border-l-4 px-5 py-2">{userData.description}</pre>
+				<pre class="border-l-neutral-400/50 border-l-4 px-5 py-2">{userDetails.description}</pre>
 			</div>
 
 		</div>

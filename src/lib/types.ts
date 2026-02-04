@@ -11,6 +11,12 @@ export interface IUserData {
 
 }
 
+export interface IUserDataDetails extends IUserData {
+  createdAt: string,
+  following: string[],
+  followers: string[],
+}
+
 export interface LoginDataType {
   accessToken: string;
   refreshToken: string;
