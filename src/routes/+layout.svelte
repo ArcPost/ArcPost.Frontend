@@ -10,6 +10,7 @@
 	import type { IUserData } from '$lib/types';
 	import { user } from '$lib/auth';
 	import { userData } from '$lib/storages';
+	import Logger from 'js-logger';
 
 	let { children } = $props();
 
@@ -25,6 +26,8 @@
 			});
 		}
 	});
+
+	Logger.useDefaults()
 </script>
 
 <svelte:head>
@@ -35,10 +38,10 @@
 
 	<Header />
 
-	<div class="mt-[-2.5em] body min-h-full">
+	<div class="body min-h-full">
 		{@render children()}
-		<Footer />
 
+		<Footer />
 	</div>
 
 	<Toaster
@@ -50,6 +53,6 @@
 
 <style>
     .body {
-        height: calc(100vh - 2.5em);
+        height: calc(100vh - 5em);
     }
 </style>

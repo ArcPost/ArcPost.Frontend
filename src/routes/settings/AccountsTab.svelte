@@ -55,7 +55,7 @@
 
 			await toaster.promise(new Promise((resolve, reject) => {
 
-				gql.request_uploadFile(UploadUserAvatar, file).then((res: GraphQLResponse) => {
+				gql.request_with_file(UploadUserAvatar, file).then((res: GraphQLResponse) => {
 					console.log(res);
 
 					if (res.data?.errors) {

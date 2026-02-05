@@ -11,24 +11,24 @@ class GQLClient extends GraphQLClient {
 
   async request_authed(
     document: RequestDocument,
-    variables? : object | undefined,
-    requestHeaders : [string, string][] = [],
+    variables?: object | undefined,
+    requestHeaders: [string, string][] = []
   ): Promise<GraphQLResponse> {
     requestHeaders.push(["Authorization", `Bearer ${await auth.getAT()}`]);
     return await super.request(document, variables, requestHeaders);
   }
 
-  async request_uploadFile(
+  async request_with_file(
     document: RequestDocument,
+    variables: object | undefined,
     file: File,
   ): Promise<GraphQLResponse> {
-
     const formData = new FormData();
     formData.append(
       "operations",
       JSON.stringify({
         query: document,
-        variables: { file: null }
+        variables: variables,
       })
     );
     formData.append("map", JSON.stringify({ "0": ["variables.file"] }));
@@ -37,7 +37,7 @@ class GQLClient extends GraphQLClient {
     return await axios.post(backendUrl + "/graphql", formData, {
       headers: {
         "GraphQL-preflight": 1,
-        Authorization: `Bearer ${await auth.getAT()}`,
+        Authorization: `Bearer ${await auth.getAT()}`
       }
     });
   }

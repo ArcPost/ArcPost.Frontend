@@ -63,6 +63,9 @@
     },
     "type": "module",
     "dependencies": {
-        "graphql-request": "^7.4.0"
+        "@zip.js/zip.js": "^2.8.16",
+        "graphql-request": "^7.4.0",
+        "js-logger": "^1.6.1",
+        "yaml": "^2.8.2"
     }
 }

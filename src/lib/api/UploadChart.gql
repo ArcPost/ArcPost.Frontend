@@ -1,0 +1,5 @@
+mutation UploadChart($file: Upload!, $projectSettingsInput: ProjectSettingsInput!) {
+    uploadLevelPackage(file: $file, projectSettingsInput: $projectSettingsInput) {
+        id
+    }
+}

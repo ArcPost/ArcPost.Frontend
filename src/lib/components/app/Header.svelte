@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { user, isAuthenticated, auth } from '$lib/auth';
 	import { Button } from '$lib/components/ui/button';
-	import { LogIn, LogOut, Settings, User } from 'lucide-svelte';
+	import { ChevronDown, DiscAlbum, LogIn, LogOut, Settings, Upload, User } from 'lucide-svelte';
 	import { resolve } from '$app/paths';
 	import { gql } from '$lib/gql';
 	import type { IUserData } from '$lib/types';
@@ -13,12 +13,12 @@
 
 </script>
 
-<header class="bg-neutral-900/50 broder-b-2 border-neutral-400/25 backdrop-blur-sm shadow-neutral-800/50 shadow-xl py-5 px-30 flex flex-row h-[5em] sticky top-0 z-50 items-center">
+<header class="bg-neutral-900/50 broder-b-2 border-neutral-400/25 backdrop-blur-sm shadow-neutral-800/50 shadow-xl py-5 px-30 flex flex-row h-[5em] sticky top-0 z-50 items-center gap-5">
 	<a class="flex items-baseline" href={resolve('/')}>
 		<span class="text-2xl font-bold">ArcPost</span>
 		<sub>α0.1</sub>
 	</a>
-	<div class="grow flex items-center mx-10">
+	<div class="grow flex items-center mx-5">
 
 		{#each ["Charts"] as item (item)}
 		<a
@@ -41,8 +41,21 @@
 
 
 
-
 	{#if $isAuthenticated && $userData}
+		<DropdownMenu.Root>
+			<DropdownMenu.Trigger class="cursor-pointer">
+				<Button><Upload /> Upload <ChevronDown /></Button>
+			</DropdownMenu.Trigger>
+			<DropdownMenu.Content class="z-100 mt-2" align="end">
+				<DropdownMenu.Group>
+
+					<DropdownMenu.Item onclick={() => goto(resolve(`/uploads/charts`))}><DiscAlbum/> Charts</DropdownMenu.Item>
+
+				</DropdownMenu.Group>
+			</DropdownMenu.Content>
+		</DropdownMenu.Root>
+
+
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger class="cursor-pointer">
 				<Avatar.Root>
@@ -59,8 +72,10 @@
 						<DropdownMenu.Label class="text-2xl">{$userData.userName}</DropdownMenu.Label>
 					{/if}
 					<DropdownMenu.Separator />
+
 					<DropdownMenu.Item onclick={() => goto(resolve(`/user/${$userData?.userName}`))}><User/> Profile</DropdownMenu.Item>
 					<DropdownMenu.Item onclick={() => goto(resolve("/settings"))}><Settings/> Settings</DropdownMenu.Item>
+
 					<DropdownMenu.Item class="text-red-400" onclick={() => {
 						auth.logout();
 						window.location.reload();
