@@ -1,4 +1,4 @@
-query UserDataByUserName($userName: String!) {
+query UserDataByUserName($userName: String!, $userId: UUID) {
     userByName(userName: $userName) {
         avatarUrl
         nickName
@@ -6,7 +6,13 @@ query UserDataByUserName($userName: String!) {
         description
         id
         createdAt
-        followers
-        following
+        followers(where: { }) {
+            totalCount,
+            nodes
+        }
+        following(where: {  }) {
+            totalCount
+            nodes
+        }
     }
 }

@@ -18,7 +18,8 @@
 
 	$effect(() => {
 		gql.request_authed(UserDataByUserName, {
-			userName
+			userName,
+			userId: $userData?.id || ""
 		}).then(res => {
 			console.log(res);
 			userDetails = res.userByName as IUserDataDetails;
