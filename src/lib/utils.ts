@@ -4,6 +4,8 @@ import { message } from "sveltekit-superforms";
 import type { LoginDataType } from "$lib/types";
 import type { Cookies } from "@sveltejs/kit";
 import type { AxiosResponse } from "axios";
+import axiosInstance from "$lib/axiosInstance";
+import toast from "svelte-french-toast";
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
@@ -32,4 +34,11 @@ export function saveCookies(responses: AxiosResponse, cookies: Cookies) {
     sameSite: "strict",
     expires: new Date(loginData.accessTokenExpiry)
   });
+}
+
+export async function useGoogleLogin () {
+  const res = await axiosInstance.get("/auth/google/login");
+  const url = res.data.authorizationUrl;
+  if (url) window.location.assign(url)
+  else toast.error("Failed to request login url.")
 }

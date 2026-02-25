@@ -12,6 +12,7 @@
 	import toaster from '$lib/utils/toaster';
 	import { goto } from '$app/navigation';
 	import { passwordRegex } from '$lib/storages';
+	import { useGoogleLogin } from '$lib/utils';
 
 	type loginState = 'login' | 'register' | 'forgot' | 'resend' | 'oauth' | string;
 	let pageState = $derived<loginState>(page.params.authParam || 'login');
@@ -33,7 +34,6 @@
 	const formData = data.form as SuperValidated<FormData>;
 	const formOptions = {
 		onResult: ({ result }) => {
-			console.log(result);
 			loading = false;
 			if (result.type === 'error') {
 				toaster.error(result.error.message);
@@ -60,6 +60,8 @@
 		}
 	} as FormOptions<FormData>;
 	let { form, enhance, errors } = superForm<FormData>(formData, formOptions);
+
+
 
 </script>
 
@@ -197,8 +199,11 @@
 					{#if !["forgot", "resend"].includes(pageState)}
 
 						<Separator />
-						<Button class="w-full" disabled>Continue with Google</Button>
+						<Button class="w-full" onclick={useGoogleLogin}>Continue with Google</Button>
+
 					{/if}
+
+
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							<Button class="text-neutral-400" variant="link">Have problems registering / logging in ?</Button>

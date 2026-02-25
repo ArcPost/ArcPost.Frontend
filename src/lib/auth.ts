@@ -4,10 +4,12 @@ import { browser } from "$app/environment";
 import { goto } from "$app/navigation";
 import Cookies from "js-cookie";
 import axios from "axios";
-import { backendUrl } from "$lib/storages";
-import type { LoginDataType } from "$lib/types";
+import { backendUrl, userData } from "$lib/storages";
+import type { IUserData, LoginDataType } from "$lib/types";
 import { saveCookies } from "$lib/utils";
 import axiosInstance from "$lib/axiosInstance";
+import { gql } from "$lib/gql";
+import { UserData } from "$lib/api/queries";
 
 // Types
 export interface User {
@@ -53,10 +55,6 @@ class AuthService {
     this.user = { subscribe: this._user.subscribe };
     this.isAuthenticated = { subscribe: this._isAuthenticated.subscribe };
     this.isLoading = { subscribe: this._isLoading.subscribe };
-
-    if (browser) {
-      this.initialize();
-    }
   }
 
   public static getInstance(): AuthService {
@@ -66,9 +64,32 @@ class AuthService {
     return AuthService.instance;
   }
 
+  public async loginWithToken(
+    accessToken: string,
+    accessTokenExpiry: string,
+    refreshRoken: string,
+    refreshTokenExpiry: string
+  ): Promise<boolean> {
+    Cookies.set("_arcpost_at", accessToken, {
+      path: "/",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      expires: new Date(accessTokenExpiry)
+    });
+    Cookies.set("_arcpost_rt", refreshRoken, {
+      path: "/",
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      expires: new Date(refreshTokenExpiry)
+    });
+    return await this.initialize();
+  }
+
   private async refreshToken(): Promise<boolean> {
     // Check if have rt
-    console.log("refleshing at");
+    console.log("refreshing at");
     const rt = Cookies.get("_arcpost_rt");
     console.log("rt:", rt);
     if (!rt) {
@@ -88,7 +109,6 @@ class AuthService {
         });
 
         if (response.status === 200) {
-
           const loginData: LoginDataType = response.data as LoginDataType;
 
           Cookies.set("_arcpost_at", loginData.accessToken, {
@@ -102,7 +122,7 @@ class AuthService {
           return true;
         }
 
-        await this._logout()
+        await this._logout();
         return false;
       } catch (error) {
         console.error("Token refresh failed:", error);
@@ -116,27 +136,38 @@ class AuthService {
     return this.refreshPromise;
   }
 
-  private async initialize(): Promise<void> {
+  public async initialize(): Promise<boolean> {
     if (!browser) {
       this._isLoading.set(false);
-      return;
+      return false;
     }
 
-    try {
-      const respone = await axiosInstance.get("/auth/info");
-      const userData = respone.data as User;
+    console.log("initing")
+
+    let authed = false;
+    const response = await axiosInstance.get("/auth/info");
+    console.log(response);;
+    if (response.status === 200) {
+      const userData = response.data as User;
       this._user.set(userData);
-      this._isAuthenticated.set(true);
-    } catch (error) {
-      console.error("Auth initialization failed:", error);
+      authed = true;
+    } else {
+      console.error("Auth initialization failed: ");
       this._user.set(null);
-      this._isAuthenticated.set(false);
-    } finally {
-      this._isLoading.set(false);
+      authed = false;
+    }
+    this._isAuthenticated.set(authed);
+    this._isLoading.set(false);
+
+    // get user data
+    if (authed) {
+      gql.request_authed(UserData).then((data) => {
+        userData.set(data.currentUser as IUserData);
+      });
     }
 
+    return authed;
   }
-
 
   private async _logout(): Promise<void> {
     console.log("Logging out");
@@ -173,14 +204,12 @@ class AuthService {
     this._user.set(null);
     this._isAuthenticated.set(false);
     this._isLoading.set(true);
-
   }
 
   async getAT() {
     let AT: string | undefined = Cookies.get("_arcpost_at");
     if (!AT) {
       const success = await this.refreshToken();
-      console.log(success);
       if (success) {
         AT = Cookies.get("_arcpost_at");
       } else {

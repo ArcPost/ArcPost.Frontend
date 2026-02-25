@@ -5,6 +5,8 @@ Sentry.init({
 
   tracesSampleRate: 1.0,
 
+  environment: import.meta.env.NODE_ENV || 'development',
+
   // Enable logs to be sent to Sentry
   enableLogs: true,
 

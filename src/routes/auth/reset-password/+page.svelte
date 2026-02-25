@@ -14,8 +14,6 @@
 	let email = page.url.searchParams.get('email');
 	let resetCode = page.url.searchParams.get('resetCode') || page.url.searchParams.get('amp;resetCode');
 
-	console.log(page.url.searchParams);
-
 	let new_password = $state('');
 	let confirm_new_password = $state('');
 

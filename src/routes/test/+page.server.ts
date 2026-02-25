@@ -12,7 +12,6 @@ export const load: PageServerLoad = async () => {
 
 export const actions = {
   default: async ({ request }) => {
-    console.log(request);
     const formData = await request.formData();
     const data = { email: formData.get("email") };
 

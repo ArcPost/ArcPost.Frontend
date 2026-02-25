@@ -8,7 +8,8 @@ const axiosInstance = axios.create({
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json"
-  }
+  },
+  validateStatus: (status) => status < 500
 });
 
 axiosInstance.interceptors.request.use(

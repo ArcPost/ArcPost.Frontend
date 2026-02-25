@@ -36,7 +36,6 @@
 		const res = await gql.request_authed(UpdateUserMetadata, {
 			updateInput: obj
 		});
-		console.log(res);
 		const updatedData = res.updateUserData as { [key: string]: string };
 		userSettings.set({ ...$userSettings, ...updatedData } as IUserSettings);
 		toaster.success('Accounts infomation updated successfully.');
@@ -56,7 +55,6 @@
 			await toaster.promise(new Promise((resolve, reject) => {
 
 				gql.request_with_file(UploadUserAvatar, file).then((res: GraphQLResponse) => {
-					console.log(res);
 
 					if (res.data?.errors) {
 

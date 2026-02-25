@@ -8,7 +8,7 @@
 	import { gql } from '$lib/gql';
 	import { UserData } from '$lib/api/queries';
 	import type { IUserData } from '$lib/types';
-	import { user } from '$lib/auth';
+	import { auth, user } from '$lib/auth';
 	import { userData } from '$lib/storages';
 	import Logger from 'js-logger';
 
@@ -16,15 +16,10 @@
 
 
 	$effect(() => {
-		let userId = $user?.id;
 
-		if (userId) {
-			console.log(userId);
-			gql.request_authed(UserData).then((data) => {
-				console.log(data.userById);
-				userData.set(data.currentUser as IUserData);
-			});
-		}
+		(async() => {
+			await auth.initialize()
+		})()
 	});
 
 	Logger.useDefaults()
